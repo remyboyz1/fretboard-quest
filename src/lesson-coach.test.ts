@@ -257,6 +257,29 @@ describe("interactive lesson coach engine", () => {
     ).toBe(false);
   });
 
+  it("explains a premature timed attempt instead of blaming visual help", () => {
+    const timed = activity({
+      kind: "diagnostic",
+      target: { cleanRepetitions: 3, durationSeconds: 25 },
+    });
+    expect(
+      evaluateAttempt(
+        timed,
+        {
+          cleanRepetitions: 3,
+          durationSeconds: 4,
+          diagramUse: "always",
+        },
+        0,
+        60,
+      ),
+    ).toEqual({
+      type: "retry",
+      feedback:
+        "Keep playing for the full 25 seconds before evaluating this attempt.",
+    });
+  });
+
   it("does not count paused time as active playing time", () => {
     const runtime = startAttempt(
       createLessonRuntime(

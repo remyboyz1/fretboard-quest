@@ -176,7 +176,11 @@ export function LessonCoach({
   };
 
   const begin = () => {
-    const started = startAttempt(runtime);
+    const started = startAttempt({
+      ...runtime,
+      assistance: activity.assistance,
+      lastFeedback: "",
+    });
     saveRuntime({ ...started, state: "count-in" });
     setCountIn(4);
   };
@@ -690,6 +694,17 @@ function StructuredAttempt({
   submitting: boolean;
 }) {
   const scale = runtime.pilot === "pentatonic";
+  const [clock, setClock] = useState(Date.now());
+  const targetSeconds = activity.target?.durationSeconds ?? 0;
+  const elapsedSeconds = runtime.attemptStartedAt
+    ? Math.max(0, Math.floor((clock - runtime.attemptStartedAt) / 1000))
+    : 0;
+  const minimumTimeMet = elapsedSeconds >= targetSeconds;
+  useEffect(() => {
+    if (!targetSeconds || minimumTimeMet) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [targetSeconds, minimumTimeMet]);
   const reportResult = (result: "clean" | "rough" | "retry") =>
     change({
       cleanRepetitions:
@@ -713,6 +728,16 @@ function StructuredAttempt({
         <button onClick={() => reportResult("rough")}>One rough spot</button>
         <button onClick={() => reportResult("retry")}>Not ready yet</button>
       </div>
+      {targetSeconds > 0 && (
+        <div className="attempt-time" role="status" aria-live="polite">
+          <Clock />
+          <span>
+            {minimumTimeMet
+              ? `${targetSeconds}-second playing target reached`
+              : `Keep playing: ${elapsedSeconds} of ${targetSeconds} seconds`}
+          </span>
+        </div>
+      )}
       <label className="playing-review-field">
         How much visual help did you use?
         <select
@@ -830,6 +855,7 @@ function StructuredAttempt({
         className="primary coach-primary"
         disabled={
           submitting ||
+          !minimumTimeMet ||
           (activity.kind !== "reflection" &&
             metrics.cleanRepetitions === undefined) ||
           (activity.kind === "reflection" && !metrics.reflection?.trim())

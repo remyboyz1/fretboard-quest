@@ -294,6 +294,14 @@ export function evaluateAttempt(
       feedback:
         "Stop now. Release the instrument, rest, and do not push through pain.",
     };
+  if (
+    activity.target?.durationSeconds !== undefined &&
+    (metrics.durationSeconds ?? 0) < activity.target.durationSeconds
+  )
+    return {
+      type: "retry",
+      feedback: `Keep playing for the full ${activity.target.durationSeconds} seconds before evaluating this attempt.`,
+    };
   const success = attemptMeetsTarget(activity, metrics);
   if (success && activity.retention)
     return {

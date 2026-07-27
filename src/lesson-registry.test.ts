@@ -5,6 +5,7 @@ import {
   isBatchOneLesson,
   isMigratedLesson,
 } from "./lesson-registry";
+import { attemptMeetsTarget } from "./lesson-coach";
 
 describe("Phase 3 Batch 1 lesson registry", () => {
   const batchOne = allLessons.filter(isBatchOneLesson);
@@ -51,6 +52,29 @@ describe("Phase 3 Batch 1 lesson registry", () => {
         (item) => item.kind === "fretboard-selection",
       ),
     ).toBe(true);
+  });
+
+  it("keeps structured musical applications free of quiz-only requirements", () => {
+    for (const lesson of allLessons) {
+      const application = coachForLesson(lesson)!.activities.find(
+        (item) => item.kind === "musical-application",
+      );
+      if (!application) continue;
+      expect(application.target?.accuracy).toBeUndefined();
+      expect(application.target?.maxResponseMs).toBeUndefined();
+      expect(application.target?.minStrings).toBeUndefined();
+      expect(application.target?.minRegions).toBeUndefined();
+      expect(
+        attemptMeetsTarget(application, {
+          cleanRepetitions: application.target?.cleanRepetitions ?? 1,
+          tempo: application.target?.tempo,
+          durationSeconds: application.target?.durationSeconds,
+          stopping: "never",
+          diagramUse: "never",
+          pain: "none",
+        }),
+      ).toBe(true);
+    }
   });
 
   it("migrates every catalog lesson after Batch 5", () => {

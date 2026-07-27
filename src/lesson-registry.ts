@@ -117,6 +117,11 @@ function topicActivities(lesson: Lesson, topic: CoachTopic): LessonActivity[] {
           ? "root-only"
           : "partial",
     target = performanceTarget(lesson, topic),
+    applicationTarget: LessonActivity["target"] = {
+      cleanRepetitions: target.cleanRepetitions ?? 1,
+      tempo: target.tempo,
+      durationSeconds: Math.max(30, lesson.application.minutes * 20),
+    },
     guidedInstruction =
       lesson.exercises.find((item) => item.type === "guided")?.instruction ??
       lesson.sections[0]?.content ??
@@ -200,10 +205,7 @@ function topicActivities(lesson: Lesson, topic: CoachTopic): LessonActivity[] {
       "musical-application",
       "structured-self-assessment",
       "memory",
-      {
-        ...target,
-        durationSeconds: Math.max(30, lesson.application.minutes * 20),
-      },
+      applicationTarget,
       { application: true },
     ),
     {

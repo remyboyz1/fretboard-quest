@@ -196,3 +196,4 @@ React will try to recreate this component tree from scratch using the error boun
     at div (<anonymous>)
     at App (http://127.0.0.1:5173/src/App.tsx?t=1784489752025:2321:16)
     at ErrorBoundary (http://127.0.0.1:5173/src/App.tsx?t=1784489752025:34:8)
+^C
